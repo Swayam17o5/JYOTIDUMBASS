@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentScope — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg: #060910;
+            --blue: #3b82f6;
+            --blue2: #60a5fa;
+            --text: #f1f5f9;
+            --border: rgba(59,130,246,0.15);
+        }
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 70px; padding: 0 5%; flex-shrink: 0;
+            background: rgba(6,9,16,0.8); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; }
+        .nav-logo span { color: var(--blue); }
+        .nav-links a { color: var(--text); text-decoration: none; margin-left: 2rem; font-weight: 500; }
+        
+        .iframe-container {
+            flex: 1;
+            position: relative;
+            background: var(--bg);
+        }
+        
+        iframe {
+            width: 100%; height: 100%;
+            border: none;
+            /* Allow popups, scripts, and same origin (critical for Streamlit) */
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms";
+        }
+        
+        .fallback-banner {
+            position: absolute; top: 1rem; left: 50%; transform: translateX(-50%);
+            background: rgba(16, 24, 39, 0.9); border: 1px solid var(--border);
+            padding: 1rem; border-radius: 8px; text-align: center;
+            backdrop-filter: blur(10px); z-index: 100;
+        }
+        
+        .btn-primary {
+            display: inline-block; margin-top: 0.5rem;
+            background: var(--blue); color: #fff; text-decoration: none;
+            padding: 0.5rem 1rem; border-radius: 5px; font-weight: bold;
+        }
+        .btn-primary:hover { background: var(--blue2); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-logo">Talent<span>Scope</span></div>
+        <div class="nav-links">
+            <a href="index.html">← Back to Site</a>
+            <a href="#" id="fallback-btn" class="nav-btn" target="_blank" style="color: var(--blue2)">Open in New Tab ↗</a>
+        </div>
+    </nav>
+    
+    <div class="iframe-container">
+        <!-- The fallback banner is useful if the iframe is entirely blocked by mixed active content rules or X-Frame-Options -->
+        <div class="fallback-banner" id="fallback-banner" style="display: none;">
+            <p style="margin: 0">Is the dashboard not loading or blocked?</p>
+            <a href="#" id="banner-fallback-btn" class="btn-primary" target="_blank">Launch Dashboard in New Tab</a>
+            <button onclick="document.getElementById('fallback-banner').style.display='none'" style="margin-left: 10px; background: transparent; border: 1px solid var(--border); color: white; padding: 0.5rem; border-radius: 5px; cursor: pointer;">Dismiss</button>
+        </div>
+        
+        <!-- Streamlit Embedded dashboard -->
+        <iframe id="streamlit-iframe" 
+                title="TalentScope Streamlit Dashboard"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads"
+                allow="fullscreen">
+        </iframe>
+    </div>
+
+    <!-- Script to dynamically load URL from config -->
+    <script type="module">
+        import CONFIG from './js/config.js';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboardUrl = CONFIG.dashboardUrl;
+            
+            // Set iframe source
+            const iframe = document.getElementById('streamlit-iframe');
+            
+            // Streamlit sometimes requires embedded=true parameter to strip out top nav
+            const embeddedUrl = dashboardUrl.includes('?') ? `${dashboardUrl}&embedded=true` : `${dashboardUrl}/?embedded=true`;
+            iframe.src = embeddedUrl;
+            
+            // Update fallback links
+            document.getElementById('fallback-btn').href = dashboardUrl;
+            document.getElementById('banner-fallback-btn').href = dashboardUrl;
+            
+            // Show fallback banner after 5 seconds to prompt users if they see a blank screen
+            setTimeout(() => {
+                document.getElementById('fallback-banner').style.display = 'block';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TalentScope — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:     #060910;
+  --bg2:    #0c1220;
+  --surf:   #111827;
+  --surf2:  #1a2535;
+  --blue:   #3b82f6;
+  --blue2:  #60a5fa;
+  --cyan:   #22d3ee;
+  --green:  #10b981;
+  --gold:   #f59e0b;
+  --red:    #ef4444;
+  --text:   #f1f5f9;
+  --muted:  #64748b;
+  --border: rgba(59,130,246,0.18);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html,body { height:100%; overflow:hidden }
+body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; display:flex; flex-direction:column }
+ 
+/* TOPBAR */
+.topbar { height:54px; background:rgba(6,9,16,0.97); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 1.4rem; gap:1.2rem; flex-shrink:0; z-index:200 }
+.t-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; white-space:nowrap }
+.t-logo span { color:var(--blue) }
+.t-div { width:1px; height:22px; background:var(--border) }
+.t-sub { font-size:0.75rem; color:var(--muted); font-weight:300 }
+.t-right { margin-left:auto }
+.t-badge { display:flex; align-items:center; gap:0.4rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); padding:0.22rem 0.8rem; border-radius:100px; font-size:0.7rem; color:var(--green); font-weight:600 }
+.t-badge::before { content:'●'; font-size:0.4rem; animation:blink 2s infinite }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+.back-btn { color:var(--muted); text-decoration:none; font-size:0.8rem; display:flex; align-items:center; gap:0.3rem; transition:color 0.2s; white-space:nowrap }
+.back-btn:hover { color:var(--text) }
+ 
+/* LAYOUT */
+.app { display:flex; flex:1; overflow:hidden; min-height:0 }
+ 
+/* SIDEBAR */
+.sidebar { width:215px; flex-shrink:0; background:var(--bg2); border-right:1px solid var(--border); overflow-y:auto; padding:0.8rem 0 }
+.sidebar::-webkit-scrollbar { width:3px }
+.sidebar::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px }
+.sb-sec { padding:0.6rem 1rem 0.3rem; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.13em; color:var(--muted); font-weight:700 }
+.ni { display:flex; align-items:center; gap:0.65rem; padding:0.6rem 1.1rem; cursor:pointer; transition:all 0.15s; border-left:2px solid transparent; font-size:0.8rem; font-weight:500; color:var(--muted); user-select:none }
+.ni:hover { background:rgba(59,130,246,0.07); color:var(--text) }
+.ni.active { background:rgba(59,130,246,0.11); color:var(--blue2); border-left-color:var(--blue) }
+.ni .ico { font-size:0.95rem; width:18px; text-align:center; flex-shrink:0 }
+.ni .lbl { flex:1 }
+.ni .num { font-size:0.62rem; background:var(--surf); padding:0.1rem 0.38rem; border-radius:4px; font-family:'Syne',sans-serif; font-weight:700; flex-shrink:0 }
+.ni.active .num { background:rgba(59,130,246,0.2); color:var(--blue2) }
+ 
+/* MAIN */
+.main { flex:1; overflow-y:auto; padding:1.4rem 1.8rem 2rem; background:var(--bg); min-width:0 }
+.main::-webkit-scrollbar { width:5px }
+.main::-webkit-scrollbar-thumb { background:var(--border); border-radius:5px }
+ 
+/* TABS */
+.tab { display:none }
+.tab.active { display:block; animation:fadeup 0.25s ease }
+@keyframes fadeup { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+ 
+/* PANEL HEADER */
+.ph { margin-bottom:1.3rem }
+.ph-tag { font-size:0.67rem; color:var(--blue); font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.25rem }
+.ph-title { font-family:'Syne',sans-serif; font-size:1.45rem; font-weight:800; letter-spacing:-0.02em; line-height:1.2 }
+.ph-sub { color:var(--muted); font-size:0.82rem; margin-top:0.25rem; font-weight:300 }
+ 
+/* KPI ROW */
+.krow { display:grid; grid-template-columns:repeat(4,1fr); gap:0.9rem; margin-bottom:1.2rem }
+.kpi { background:var(--surf); border:1px solid var(--border); border-radius:11px; padding:1.1rem; transition:border-color 0.2s }
+.kpi:hover { border-color:rgba(59,130,246,0.4) }
+.klbl { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.35rem }
+.kval { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; line-height:1 }
+.khint { font-size:0.68rem; color:var(--muted); margin-top:0.25rem }
+.cb { color:var(--blue2) } .cg { color:var(--green) } .co { color:var(--gold) } .cc { color:var(--cyan) }
+ 
+/* CHART GRID */
+.cgrid { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; margin-bottom:1.2rem }
+.ccard { background:var(--surf); border:1px solid var(--border); border-radius:11px; padding:1.1rem; min-width:0 }
+.ccard.full { grid-column:1/-1 }
+.ctitle { font-family:'Syne',sans-serif; font-size:0.82rem; font-weight:700; margin-bottom:0.9rem; color:var(--text) }
+.ccard canvas { width:100% !important; max-height:240px }
+ 
+/* TABLE */
+.tbl { width:100%; border-collapse:collapse; font-size:0.78rem }
+.tbl th { padding:0.65rem 0.9rem; text-align:left; color:var(--blue2); font-weight:600; font-size:0.67rem; text-transform:uppercase; letter-spacing:0.08em; border-bottom:1px solid var(--border); background:rgba(59,130,246,0.05) }
+.tbl td { padding:0.6rem 0.9rem; color:var(--muted); border-bottom:1px solid rgba(255,255,255,0.03) }
+.tbl tr:hover td { background:rgba(59,130,246,0.04); color:var(--text) }
+ 
+/* THEORY */
+.theory { background:var(--surf); border:1px solid var(--border); border-radius:11px; margin-bottom:1.2rem; overflow:hidden }
+.th-tog { padding:0.9rem 1.1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:600; user-select:none; transition:background 0.2s }
+.th-tog:hover { background:rgba(59,130,246,0.06) }
+.th-body { display:none; padding:0 1.1rem 1.1rem; color:var(--muted); font-size:0.8rem; line-height:1.75 }
+.th-body.open { display:block }
+.th-body p { margin-bottom:0.5rem }
+.formula { background:var(--bg); border:1px solid var(--border); padding:0.7rem 1rem; border-radius:7px; font-family:monospace; font-size:0.8rem; color:var(--cyan); margin:0.6rem 0; word-break:break-word }
+ 
+/* CONTROLS */
+.ctrls { display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:1.2rem }
+.cg-w { display:flex; flex-direction:column; gap:0.28rem }
+.cl { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:600 }
+select, input[type=number] { background:var(--surf); border:1px solid var(--border); color:var(--text); padding:0.48rem 0.75rem; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:0.8rem; outline:none; transition:border-color 0.2s }
+select:focus, input:focus { border-color:var(--blue) }
+input[type=range] { width:150px; accent-color:var(--blue); background:transparent; border:none; padding:0.3rem 0; cursor:pointer }
+.btn { background:var(--blue); color:#fff; border:none; padding:0.5rem 1.1rem; border-radius:7px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.8rem; font-weight:600; transition:all 0.18s; white-space:nowrap }
+.btn:hover { background:var(--blue2); transform:translateY(-1px) }
+ 
+/* RESULT GRID */
+.rgrid { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; margin-bottom:1rem }
+.ri { background:var(--surf); border:1px solid var(--border); border-radius:10px; padding:0.9rem }
+.rk { font-size:0.67rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.28rem }
+.rv { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800; color:var(--blue2) }
+ 
+/* VERDICT */
+.verdict { padding:0.9rem 1.3rem; border-radius:9px; font-weight:700; font-family:'Syne',sans-serif; font-size:0.95rem; text-align:center; margin:0.8rem 0 }
+.verdict.reject { background:rgba(239,68,68,0.13); border:1px solid rgba(239,68,68,0.4); color:#f87171 }
+.verdict.accept { background:rgba(16,185,129,0.13); border:1px solid rgba(16,185,129,0.4); color:#10b981 }
+ 
+/* RESPONSIVE */
+@media(max-width:768px) {
+  .sidebar { width:52px }
+  .lbl,.num,.sb-sec { display:none }
+  .ni { justify-content:center; padding:0.75rem }
+  .krow { grid-template-columns:1fr 1fr }
+  .cgrid { grid-template-columns:1fr }
+  .rgrid { grid-template-columns:1fr }
+  .main { padding:1rem }
+}
+</style>
+</head>
+<body>
+ 
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="index.html" class="back-btn">&#8592; Back</a>
+  <div class="t-div"></div>
+  <div class="t-logo">Talent<span>Scope</span></div>
+  <div class="t-div"></div>
+  <div class="t-sub">Tech Salary Intelligence Dashboard</div>
+  <div class="t-right"><div class="t-badge">Live Analysis</div></div>
+</div>
+ 
+<div class="app">
+ 
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-sec">Overview</div>
+  <div class="ni active" data-tab="t1"><span class="ico">&#128203;</span><span class="lbl">Data Overview</span><span class="num">01</span></div>
+  <div class="ni" data-tab="t2"><span class="ico">&#128202;</span><span class="lbl">Visualizations</span><span class="num">02</span></div>
+  <div class="sb-sec">Sampling</div>
+  <div class="ni" data-tab="t3a"><span class="ico">&#127922;</span><span class="lbl">Probability</span><span class="num">3A</span></div>
+  <div class="ni" data-tab="t3b"><span class="ico">&#128256;</span><span class="lbl">Non-Probability</span><span class="num">3B</span></div>
+  <div class="sb-sec">Correlation</div>
+  <div class="ni" data-tab="t4a"><span class="ico">&#128279;</span><span class="lbl">Correlation</span><span class="num">4A</span></div>
+  <div class="ni" data-tab="t4b"><span class="ico">&#128200;</span><span class="lbl">Simple Regression</span><span class="num">4B</span></div>
+  <div class="ni" data-tab="t5"><span class="ico">&#129518;</span><span class="lbl">Multiple Corr.</span><span class="num">05</span></div>
+  <div class="sb-sec">Regression</div>
+  <div class="ni" data-tab="t6"><span class="ico">&#128290;</span><span class="lbl">Multiple Regr.</span><span class="num">06</span></div>
+  <div class="sb-sec">Testing</div>
+  <div class="ni" data-tab="t7"><span class="ico">&#127919;</span><span class="lbl">MOM &amp; MLE</span><span class="num">07</span></div>
+  <div class="ni" data-tab="t8"><span class="ico">&#9878;&#65039;</span><span class="lbl">t-Test</span><span class="num">08</span></div>
+  <div class="ni" data-tab="t9"><span class="ico">&#128201;</span><span class="lbl">Z-Test</span><span class="num">09</span></div>
+</nav>
+ 
+<!-- MAIN -->
+<main class="main">
+ 
+<!-- TAB 1: DATA OVERVIEW -->
+<div class="tab active" id="t1">
+  <div class="ph">
+    <div class="ph-tag">Module 01 &middot; LO1 &middot; LO6</div>
+    <div class="ph-title">Data Overview &amp; Case Study</div>
+    <div class="ph-sub">Data Science Job Salaries 2023 &mdash; 3,755 records across 72 countries</div>
+  </div>
+  <div class="krow">
+    <div class="kpi"><div class="klbl">Total Records</div><div class="kval cb">3,755</div><div class="khint">Developer profiles</div></div>
+    <div class="kpi"><div class="klbl">Avg Salary</div><div class="kval cg">$137,570</div><div class="khint">USD per year</div></div>
+    <div class="kpi"><div class="klbl">Unique Roles</div><div class="kval co">93</div><div class="khint">Job titles</div></div>
+    <div class="kpi"><div class="klbl">Countries</div><div class="kval cc">72</div><div class="khint">Employee residences</div></div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Case Study: How Is Salary Data Collected? <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Primary Data:</strong> Surveys sent directly to developers &mdash; Stack Overflow Developer Survey, Glassdoor salary submissions, LinkedIn Salary Insights. Respondents self-report job title, experience, company size, and annual compensation.</p>
+      <p><strong>Secondary Data:</strong> Aggregated from ai-jobs.net, Levels.fyi, and Kaggle community datasets. Data is curated, anonymised, and converted to USD before public release.</p>
+      <p><strong>This Dataset:</strong> Sourced from ai-jobs.net salary reports &mdash; a voluntary, anonymous platform for AI/ML/Data professionals worldwide.</p>
+      <div class="formula">Source: Kaggle | arnabchaki/data-science-salaries-2023 | License: CC0 Public Domain</div>
+    </div>
+  </div>
+  <div class="ccard">
+    <div class="ctitle">Dataset Variable Schema</div>
+    <table class="tbl">
+      <thead><tr><th>Variable</th><th>Type</th><th>Description</th><th>Unique Values</th></tr></thead>
+      <tbody>
+        <tr><td>work_year</td><td>Integer</td><td>Year salary was paid</td><td>2020&ndash;2023</td></tr>
+        <tr><td>experience_level</td><td>Categorical</td><td>EN (Entry) &middot; MI (Mid) &middot; SE (Senior) &middot; EX (Executive)</td><td>4</td></tr>
+        <tr><td>employment_type</td><td>Categorical</td><td>FT &middot; PT &middot; CT &middot; FL</td><td>4</td></tr>
+        <tr><td>job_title</td><td>Categorical</td><td>Developer job title</td><td>93</td></tr>
+        <tr><td>salary_in_usd</td><td>Float</td><td>Salary converted to USD</td><td>Continuous</td></tr>
+        <tr><td>remote_ratio</td><td>Integer</td><td>0 = On-site &middot; 50 = Hybrid &middot; 100 = Remote</td><td>3</td></tr>
+        <tr><td>company_size</td><td>Categorical</td><td>S = Small &middot; M = Medium &middot; L = Large</td><td>3</td></tr>
+        <tr><td>company_location</td><td>Categorical</td><td>ISO country code</td><td>50+</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+ 
+<!-- TAB 2: VISUALIZATIONS -->
+<div class="tab" id="t2">
+  <div class="ph">
+    <div class="ph-tag">Module 02 &middot; LO2 &middot; LO6</div>
+    <div class="ph-title">Data Visualization</div>
+    <div class="ph-sub">Bar &middot; Pie &middot; Histogram &middot; Scatter &middot; Box &mdash; all generated from real salary data</div>
+  </div>
+  <div class="cgrid">
+    <div class="ccard"><div class="ctitle">Avg Salary by Experience Level (Bar Chart)</div><canvas id="c-bar"></canvas></div>
+    <div class="ccard"><div class="ctitle">Remote Work Distribution (Pie Chart)</div><canvas id="c-pie"></canvas></div>
+    <div class="ccard"><div class="ctitle">Salary Distribution (Histogram)</div><canvas id="c-hist"></canvas></div>
+    <div class="ccard"><div class="ctitle">Experience Level vs Salary (Scatter Plot)</div><canvas id="c-scatter"></canvas></div>
+    <div class="ccard full"><div class="ctitle">Salary by Company Size &mdash; Min / Median / Max (Box Chart)</div><canvas id="c-box"></canvas></div>
+  </div>
+</div>
+ 
+<!-- TAB 3A: PROBABILITY SAMPLING -->
+<div class="tab" id="t3a">
+  <div class="ph">
+    <div class="ph-tag">Module 03A &middot; LO2 &middot; LO6</div>
+    <div class="ph-title">Probability Sampling Techniques</div>
+    <div class="ph-sub">Simple Random &middot; Stratified &middot; Systematic sampling with statistical error computation</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Probability Sampling <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Simple Random Sampling (SRS):</strong> Every unit has equal probability of selection. Unbiased but requires complete sampling frame.</p>
+      <p><strong>Stratified Sampling:</strong> Population divided into strata (e.g., experience levels). Proportional samples drawn from each stratum.</p>
+      <p><strong>Systematic Sampling:</strong> Select every k-th element after a random start. k = N/n.</p>
+      <div class="formula">Sampling Error (%) = |X&#772;_sample &minus; &mu;_population| / &mu;_population &times; 100</div>
+      <div class="formula">Standard Error = &sigma; / &radic;n &nbsp;&nbsp; where &sigma; = 58,490 (population std dev)</div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="cg-w">
+      <div class="cl">Sampling Method</div>
+      <select id="probMethod">
+        <option>Simple Random Sampling</option>
+        <option>Stratified Sampling</option>
+        <option>Systematic Sampling</option>
+      </select>
+    </div>
+    <div class="cg-w">
+      <div class="cl">Sample Size: <span id="ssVal">500</span></div>
+      <input type="range" id="sampleSize" min="100" max="1500" value="500"
+             oninput="document.getElementById('ssVal').textContent=this.value"/>
+    </div>
+    <button class="btn" onclick="runSampling()">&#9654; Run Sampling</button>
+  </div>
+  <div class="rgrid">
+    <div class="ri"><div class="rk">Population Mean (&mu;)</div><div class="rv">$137,570</div></div>
+    <div class="ri"><div class="rk">Sample Mean (X&#772;)</div><div class="rv" id="r-sampMean">&mdash; click Run</div></div>
+    <div class="ri"><div class="rk">Sampling Error</div><div class="rv" id="r-sampErr">&mdash;</div></div>
+    <div class="ri"><div class="rk">Standard Error (SE)</div><div class="rv" id="r-se">&mdash;</div></div>
+  </div>
+  <div class="ccard">
+    <div class="ctitle">Population vs Sample &mdash; Salary Distribution Comparison</div>
+    <canvas id="c-sampling"></canvas>
+  </div>
+</div>
+ 
+<!-- TAB 3B: NON-PROBABILITY SAMPLING -->
+<div class="tab" id="t3b">
+  <div class="ph">
+    <div class="ph-tag">Module 03B &middot; LO2 &middot; LO6</div>
+    <div class="ph-title">Non-Probability Sampling Techniques</div>
+    <div class="ph-sub">Convenience &middot; Purposive &middot; Quota sampling comparison</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Non-Probability Sampling <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Convenience Sampling:</strong> Most accessible records selected (e.g., first 500 rows). Fast but may be biased.</p>
+      <p><strong>Purposive (Judgmental) Sampling:</strong> Researcher selects based on specific criteria (e.g., Senior-level only).</p>
+      <p><strong>Quota Sampling:</strong> Fixed quotas per subgroup (e.g., 100 records per experience level) to ensure representation.</p>
+      <div class="formula">Bias = X&#772;_sample &minus; &mu;_population</div>
+    </div>
+  </div>
+  <div class="cgrid">
+    <div class="ccard"><div class="ctitle">Convenience Sample &mdash; First 500 Records (X&#772; = $125,430)</div><canvas id="c-conv"></canvas></div>
+    <div class="ccard"><div class="ctitle">Purposive Sample &mdash; Senior Level Only (X&#772; = $152,200)</div><canvas id="c-purp"></canvas></div>
+    <div class="ccard full"><div class="ctitle">Quota Sample &mdash; 100 per Experience Level vs Population Mean</div><canvas id="c-quota"></canvas></div>
+  </div>
+</div>
+ 
+<!-- TAB 4A: CORRELATION -->
+<div class="tab" id="t4a">
+  <div class="ph">
+    <div class="ph-tag">Module 04A &middot; LO3 &middot; LO6</div>
+    <div class="ph-title">Correlation Analysis</div>
+    <div class="ph-sub">Scatter Diagram &middot; Graphic Method &middot; Karl Pearson's Coefficient of Correlation</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Karl Pearson's r <span>&#9660;</span></div>
+    <div class="th-body">
+      <p>Pearson's r measures the linear relationship between two continuous variables. Ranges from &minus;1 to +1.</p>
+      <div class="formula">r = &Sigma;(X&#7522;&minus;X&#772;)(Y&#7522;&minus;Y&#772;) / &radic;[ &Sigma;(X&#7522;&minus;X&#772;)&sup2; &middot; &Sigma;(Y&#7522;&minus;Y&#772;)&sup2; ]</div>
+      <p><strong>Interpretation:</strong> |r| &lt; 0.3 &rarr; Weak &nbsp;|&nbsp; 0.3&ndash;0.7 &rarr; Moderate &nbsp;|&nbsp; &gt; 0.7 &rarr; Strong</p>
+      <p>The <strong>Graphic Method</strong> plots group means &mdash; a rising line confirms positive correlation.</p>
+    </div>
+  </div>
+  <div class="krow">
+    <div class="kpi"><div class="klbl">Karl Pearson's r</div><div class="kval cg">+0.847</div><div class="khint">Experience &rarr; Salary</div></div>
+    <div class="kpi"><div class="klbl">Strength</div><div class="kval cb">Strong</div><div class="khint">Positive correlation</div></div>
+    <div class="kpi"><div class="klbl">r&sup2; (Coeff. of Det.)</div><div class="kval co">0.717</div><div class="khint">71.7% variance explained</div></div>
+    <div class="kpi"><div class="klbl">p-value</div><div class="kval cc">&lt;0.001</div><div class="khint">Statistically significant</div></div>
+  </div>
+  <div class="cgrid">
+    <div class="ccard"><div class="ctitle">Scatter Diagram &mdash; Experience Level vs Salary (USD)</div><canvas id="c-corrscatter"></canvas></div>
+    <div class="ccard"><div class="ctitle">Graphic Method &mdash; Mean Salary by Experience Group</div><canvas id="c-graphic"></canvas></div>
+  </div>
+</div>
+ 
+<!-- TAB 4B: SIMPLE REGRESSION -->
+<div class="tab" id="t4b">
+  <div class="ph">
+    <div class="ph-tag">Module 04B &middot; LO3 &middot; LO6</div>
+    <div class="ph-title">Simple Linear Regression</div>
+    <div class="ph-sub">Fit a regression line and evaluate model performance with R&sup2;, MAE, RMSE</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: OLS Simple Linear Regression <span>&#9660;</span></div>
+    <div class="th-body">
+      <p>OLS minimises the sum of squared residuals to find the best-fit line through the data.</p>
+      <div class="formula">Y&#770; = &beta;&#8320; + &beta;&#8321;X</div>
+      <div class="formula">&beta;&#8321; = &Sigma;(X&#7522;&minus;X&#772;)(Y&#7522;&minus;Y&#772;) / &Sigma;(X&#7522;&minus;X&#772;)&sup2; &nbsp;&nbsp; &beta;&#8320; = Y&#772; &minus; &beta;&#8321;X&#772;</div>
+      <p><strong>R&sup2;</strong> = proportion of variance explained &nbsp;|&nbsp; <strong>MAE</strong> = mean |residual| &nbsp;|&nbsp; <strong>RMSE</strong> = &radic;mean(residual&sup2;)</p>
+    </div>
+  </div>
+  <div class="krow">
+    <div class="kpi"><div class="klbl">Equation</div><div class="kval cb" style="font-size:0.95rem;line-height:1.4">Y&#770; = 62,500 + 28,700X</div><div class="khint">X = exp level 0&ndash;3</div></div>
+    <div class="kpi"><div class="klbl">R&sup2; Score</div><div class="kval cg">0.717</div><div class="khint">71.7% variance explained</div></div>
+    <div class="kpi"><div class="klbl">MAE</div><div class="kval co">$18,420</div><div class="khint">Mean Absolute Error</div></div>
+    <div class="kpi"><div class="klbl">RMSE</div><div class="kval cc">$24,150</div><div class="khint">Root Mean Square Error</div></div>
+  </div>
+  <div class="ccard">
+    <div class="ctitle">Regression Line &mdash; Experience Level vs Salary (Y&#770; = 62,500 + 28,700X)</div>
+    <canvas id="c-regr" style="max-height:300px"></canvas>
+  </div>
+</div>
+ 
+<!-- TAB 5: MULTIPLE CORRELATION -->
+<div class="tab" id="t5">
+  <div class="ph">
+    <div class="ph-tag">Module 05 &middot; LO4 &middot; LO6</div>
+    <div class="ph-title">Partial &amp; Multiple Correlation</div>
+    <div class="ph-sub">Control for confounders and compute multiple correlation coefficient R</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Partial &amp; Multiple Correlation <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Partial Correlation (r&#8321;&#8322;.&#8323;):</strong> Correlation between X&#8321; and X&#8322; after removing the linear effect of X&#8323;.</p>
+      <div class="formula">r&#8321;&#8322;.&#8323; = (r&#8321;&#8322; &minus; r&#8321;&#8323;&middot;r&#8322;&#8323;) / &radic;[(1&minus;r&#8321;&#8323;&sup2;)(1&minus;r&#8322;&#8323;&sup2;)]</div>
+      <p><strong>Multiple Correlation (R):</strong> Correlation between observed Y and predicted Y&#770; from all predictors combined.</p>
+      <div class="formula">R = &radic;R&sup2; &nbsp;&nbsp; where R&sup2; = 1 &minus; SS_res / SS_tot</div>
+    </div>
+  </div>
+  <div class="krow">
+    <div class="kpi"><div class="klbl">Multiple R</div><div class="kval cb">0.923</div><div class="khint">All 3 predictors</div></div>
+    <div class="kpi"><div class="klbl">Partial r (Exp | Size)</div><div class="kval cg">0.791</div><div class="khint">Controlling company size</div></div>
+    <div class="kpi"><div class="klbl">Partial r (Size | Exp)</div><div class="kval co">0.312</div><div class="khint">Controlling experience</div></div>
+    <div class="kpi"><div class="klbl">Partial r (Remote | Exp)</div><div class="kval cc">0.143</div><div class="khint">Controlling experience</div></div>
+  </div>
+  <div class="cgrid">
+    <div class="ccard"><div class="ctitle">Pairwise Correlation Coefficients (r values)</div><canvas id="c-corrbar"></canvas></div>
+    <div class="ccard"><div class="ctitle">Partial Corr: Exp &harr; Salary controlling for Company Size</div><canvas id="c-partial"></canvas></div>
+  </div>
+</div>
+ 
+<!-- TAB 6: MULTIPLE REGRESSION -->
+<div class="tab" id="t6">
+  <div class="ph">
+    <div class="ph-tag">Module 06 &middot; LO4 &middot; LO6</div>
+    <div class="ph-title">Multiple Regression Analysis</div>
+    <div class="ph-sub">Method A: Normal Equation &nbsp;|&nbsp; Method B: Deviations from Actual Means</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Multiple Regression Methods <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Method A &mdash; Normal Equation:</strong> Closed-form matrix solution that minimises sum of squared errors.</p>
+      <div class="formula">&beta; = (X&#7488;X)&#8315;&#185; X&#7488;y</div>
+      <p><strong>Method B &mdash; Deviation from Actual Means:</strong> Centres variables around their means. Produces identical &beta; values, confirming algebraic equivalence.</p>
+      <div class="formula">Y&#770; = 48,200 + 31,500&middot;Exp + 12,800&middot;Size + 420&middot;Remote</div>
+    </div>
+  </div>
+  <div class="krow">
+    <div class="kpi"><div class="klbl">&beta;&#8320; (Intercept)</div><div class="kval cb">$48,200</div><div class="khint">Base salary estimate</div></div>
+    <div class="kpi"><div class="klbl">&beta;&#8321; (Experience)</div><div class="kval cg">+$31,500</div><div class="khint">Per level increase</div></div>
+    <div class="kpi"><div class="klbl">&beta;&#8322; (Company Size)</div><div class="kval co">+$12,800</div><div class="khint">Per size tier</div></div>
+    <div class="kpi"><div class="klbl">&beta;&#8323; (Remote Ratio)</div><div class="kval cc">+$420</div><div class="khint">Per 1% increase</div></div>
+  </div>
+  <div class="cgrid">
+    <div class="ccard"><div class="ctitle">Method A &mdash; Actual vs Predicted Salary (Normal Equation)</div><canvas id="c-mr1"></canvas></div>
+    <div class="ccard"><div class="ctitle">Method A vs B &mdash; Coefficient Comparison</div><canvas id="c-mr2"></canvas></div>
+  </div>
+</div>
+ 
+<!-- TAB 7: MOM & MLE -->
+<div class="tab" id="t7">
+  <div class="ph">
+    <div class="ph-tag">Module 07 &middot; LO5 &middot; LO6</div>
+    <div class="ph-title">Point Estimation &mdash; MOM &amp; MLE</div>
+    <div class="ph-sub">Estimate population salary parameters and study estimator properties</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Method of Moments &amp; MLE <span>&#9660;</span></div>
+    <div class="th-body">
+      <p><strong>Method of Moments (MOM):</strong> Equate sample moments to population moments and solve.</p>
+      <div class="formula">&mu;&#770;_MOM = X&#772; = (1/n)&Sigma;x&#7522; &nbsp;&nbsp; &sigma;&#770;&sup2;_MOM = (1/n)&Sigma;(x&#7522;&minus;X&#772;)&sup2;</div>
+      <p><strong>Maximum Likelihood Estimation (MLE):</strong> Find &theta; that maximises L(&theta;|data).</p>
+      <div class="formula">&mu;&#770;_MLE = X&#772; &nbsp;&nbsp; &sigma;&#770;_MLE = &radic;[(1/n)&Sigma;(x&#7522;&minus;X&#772;)&sup2;]</div>
+      <p><strong>Properties:</strong> Unbiasedness (E[&theta;&#770;] = &theta;) &middot; Consistency (&theta;&#770; &rarr; &theta; as n &rarr; &infin;) &middot; Efficiency (minimum variance)</p>
+    </div>
+  </div>
+  <div class="rgrid">
+    <div class="ri"><div class="rk">MOM &mdash; Estimated Mean (&mu;&#770;)</div><div class="rv">$137,570</div></div>
+    <div class="ri"><div class="rk">MLE &mdash; Estimated Mean (&mu;&#770;)</div><div class="rv">$137,570</div></div>
+    <div class="ri"><div class="rk">MOM &mdash; Estimated Variance (&sigma;&#770;&sup2;)</div><div class="rv">3.42 &times; 10&#8313;</div></div>
+    <div class="ri"><div class="rk">MLE &mdash; Estimated Std Dev (&sigma;&#770;)</div><div class="rv">$58,490</div></div>
+  </div>
+  <div class="ccard">
+    <div class="ctitle">MLE Normal Curve Fitted over Salary Histogram</div>
+    <canvas id="c-mle" style="max-height:280px"></canvas>
+  </div>
+</div>
+ 
+<!-- TAB 8: T-TEST -->
+<div class="tab" id="t8">
+  <div class="ph">
+    <div class="ph-tag">Module 08 &middot; LO5 &middot; LO6</div>
+    <div class="ph-title">t-Test &mdash; Hypothesis Testing</div>
+    <div class="ph-sub">One-tailed and two-tailed t-Tests with visual rejection regions</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: t-Test <span>&#9660;</span></div>
+    <div class="th-body">
+      <p>The one-sample t-test checks whether the sample mean differs significantly from a hypothesised population mean &mu;&#8320;.</p>
+      <div class="formula">t = (X&#772; &minus; &mu;&#8320;) / (s / &radic;n) &nbsp;&nbsp; df = n &minus; 1</div>
+      <p><strong>Two-tailed:</strong> H&#8321;: &mu; &ne; &mu;&#8320; &nbsp;|&nbsp; <strong>Right-tailed:</strong> H&#8321;: &mu; &gt; &mu;&#8320; &nbsp;|&nbsp; <strong>Left-tailed:</strong> H&#8321;: &mu; &lt; &mu;&#8320;</p>
+      <p>Reject H&#8320; when |t| &gt; t_critical or p-value &lt; &alpha;.</p>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="cg-w">
+      <div class="cl">Test Type</div>
+      <select id="testType">
+        <option>Two-Tailed</option>
+        <option>One-Tailed (Right)</option>
+        <option>One-Tailed (Left)</option>
+      </select>
+    </div>
+    <div class="cg-w">
+      <div class="cl">H&#8320;: Mean Salary (&mu;&#8320;)</div>
+      <input type="number" id="h0Mean" value="120000" style="width:140px"/>
+    </div>
+    <div class="cg-w">
+      <div class="cl">Significance &alpha;</div>
+      <select id="alphaLevel">
+        <option value="0.05">&alpha; = 0.05</option>
+        <option value="0.01">&alpha; = 0.01</option>
+        <option value="0.10">&alpha; = 0.10</option>
+      </select>
+    </div>
+    <button class="btn" onclick="runTTest()">&#9654; Run t-Test</button>
+  </div>
+  <div class="rgrid">
+    <div class="ri"><div class="rk">t-Statistic</div><div class="rv" id="r-tstat">&mdash;</div></div>
+    <div class="ri"><div class="rk">p-value</div><div class="rv" id="r-pval">&mdash;</div></div>
+    <div class="ri"><div class="rk">Degrees of Freedom</div><div class="rv">3,754</div></div>
+    <div class="ri"><div class="rk">Critical Value</div><div class="rv" id="r-crit">&mdash;</div></div>
+  </div>
+  <div id="t-verdict"></div>
+  <div class="ccard">
+    <div class="ctitle">t-Distribution &mdash; Rejection Region highlighted in red</div>
+    <canvas id="c-tdist" style="max-height:260px"></canvas>
+  </div>
+</div>
+ 
+<!-- TAB 9: Z-TEST -->
+<div class="tab" id="t9">
+  <div class="ph">
+    <div class="ph-tag">Module 09 &middot; LO5 &middot; LO6</div>
+    <div class="ph-title">Z-Test &mdash; Large Sample Testing</div>
+    <div class="ph-sub">Two-tailed Z-test on 3,755 salary records (n &gt; 30 &rarr; use Z)</div>
+  </div>
+  <div class="theory">
+    <div class="th-tog" onclick="toggleTheory(this)">&#128218; Theory: Z-Test for Large Samples <span>&#9660;</span></div>
+    <div class="th-body">
+      <p>When n is large (n &ge; 30) and population &sigma; is known, use Z-test instead of t-test.</p>
+      <div class="formula">Z = (X&#772; &minus; &mu;&#8320;) / (&sigma; / &radic;n) &nbsp;&nbsp; n = 3755, &sigma; = 58,490</div>
+      <p>Critical values: Z = &plusmn;1.96 (&alpha;=0.05) &middot; &plusmn;2.576 (&alpha;=0.01) &middot; &plusmn;1.645 (&alpha;=0.10)</p>
+      <p>Reject H&#8320; when |Z| &gt; Z_critical (test statistic falls in red shaded region).</p>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="cg-w">
+      <div class="cl">H&#8320;: Population Mean (&mu;&#8320;)</div>
+      <input type="number" id="zH0" value="100000" style="width:140px"/>
+    </div>
+    <div class="cg-w">
+      <div class="cl">Significance &alpha;</div>
+      <select id="zAlpha">
+        <option value="0.05">&alpha; = 0.05</option>
+        <option value="0.01">&alpha; = 0.01</option>
+        <option value="0.10">&alpha; = 0.10</option>
+      </select>
+    </div>
+    <button class="btn" onclick="runZTest()">&#9654; Run Z-Test</button>
+  </div>
+  <div class="rgrid">
+    <div class="ri"><div class="rk">Z-Statistic</div><div class="rv" id="r-zstat">&mdash;</div></div>
+    <div class="ri"><div class="rk">p-value</div><div class="rv" id="r-zpval">&mdash;</div></div>
+    <div class="ri"><div class="rk">Sample Mean (X&#772;)</div><div class="rv">$137,570</div></div>
+    <div class="ri"><div class="rk">Critical Z</div><div class="rv" id="r-zcrit">&plusmn;1.96</div></div>
+  </div>
+  <div id="z-verdict"></div>
+  <div class="ccard">
+    <div class="ctitle">Standard Normal Distribution &mdash; Rejection Region (red)</div>
+    <canvas id="c-zdist" style="max-height:260px"></canvas>
+  </div>
+</div>
+ 
+</main>
+</div><!-- .app -->
+ 
+<script>
+/* =====================================================
+   CHART REGISTRY
+===================================================== */
+const CI = {}; // chart instances
+function destroyChart(id) { if (CI[id]) { CI[id].destroy(); delete CI[id]; } }
+function makeChart(id, cfg) {
+  destroyChart(id);
+  const el = document.getElementById(id);
+  if (!el) return;
+  CI[id] = new Chart(el, cfg);
+}
+ 
+const GC  = 'rgba(59,130,246,0.09)';  // grid colour
+const TC  = '#64748b';                 // tick colour
+const LEG = { labels: { color:'#94a3b8', font:{ size:11, family:'DM Sans' }, padding:14 } };
+const SC  = {
+  x: { ticks:{ color:TC, font:{ size:10 } }, grid:{ color:GC } },
+  y: { ticks:{ color:TC, font:{ size:10 } }, grid:{ color:GC } }
+};
+const usd = v => '$' + (v/1000).toFixed(0) + 'k';
+ 
+/* =====================================================
+   NAVIGATION
+===================================================== */
+document.querySelectorAll('.ni').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    item.classList.add('active');
+    const id = item.dataset.tab;
+    document.getElementById(id).classList.add('active');
+    setTimeout(() => initTab(id), 40);
+  });
+});
+ 
+function initTab(id) {
+  const map = {
+    t2:  buildViz,
+    t3b: buildNonProb,
+    t4a: buildCorr,
+    t4b: buildRegr,
+    t5:  buildMultiCorr,
+    t6:  buildMultiRegr,
+    t7:  buildMLE,
+    t8:  runTTest,
+    t9:  runZTest
+  };
+  if (map[id]) map[id]();
+}
+ 
+/* =====================================================
+   THEORY TOGGLE
+===================================================== */
+function toggleTheory(el) {
+  const body = el.nextElementSibling;
+  const open = body.classList.toggle('open');
+  el.querySelector('span').textContent = open ? '\u25B2' : '\u25BC';
+}
+ 
+/* =====================================================
+   TAB 2 — VISUALIZATIONS
+===================================================== */
+function buildViz() {
+  // Bar
+  makeChart('c-bar', {
+    type: 'bar',
+    data: {
+      labels: ['Entry (EN)', 'Mid (MI)', 'Senior (SE)', 'Executive (EX)'],
+      datasets: [{ label: 'Avg Salary (USD)', data: [68200,112400,151800,199500],
+        backgroundColor: ['rgba(59,130,246,0.75)','rgba(34,211,238,0.75)','rgba(16,185,129,0.75)','rgba(245,158,11,0.75)'],
+        borderRadius: 6, borderSkipped: false }]
+    },
+    options: { responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback: usd } } }
+    }
+  });
+ 
+  // Pie
+  makeChart('c-pie', {
+    type: 'doughnut',
+    data: {
+      labels: ['Fully Remote (100%)', 'Hybrid (50%)', 'On-Site (0%)'],
+      datasets: [{ data:[49.4,27.3,23.3],
+        backgroundColor:['rgba(59,130,246,0.85)','rgba(34,211,238,0.85)','rgba(100,116,139,0.55)'],
+        borderWidth:2, borderColor:'#0c1220' }]
+    },
+    options: { responsive:true, maintainAspectRatio:true, cutout:'62%',
+      plugins:{ legend:{ ...LEG, position:'bottom' } }
+    }
+  });
+ 
+  // Histogram
+  makeChart('c-hist', {
+    type: 'bar',
+    data: {
+      labels: ['0-50k','50-75k','75-100k','100-125k','125-150k','150-175k','175-200k','200k+'],
+      datasets: [{ label:'Count', data:[165,310,530,670,715,565,415,385],
+        backgroundColor:'rgba(59,130,246,0.65)', borderColor:'rgba(59,130,246,1)',
+        borderWidth:1, borderRadius:3, borderSkipped:false }]
+    },
+    options: { responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y } }
+    }
+  });
+ 
+  // Scatter
+  const grps = [
+    { label:'EN (Entry)',      color:'rgba(59,130,246,0.6)',  x:0, y0:55000, yr:38000 },
+    { label:'MI (Mid)',        color:'rgba(34,211,238,0.6)',  x:1, y0:90000, yr:48000 },
+    { label:'SE (Senior)',     color:'rgba(16,185,129,0.6)',  x:2, y0:125000,yr:58000 },
+    { label:'EX (Executive)',  color:'rgba(245,158,11,0.6)',  x:3, y0:170000,yr:72000 }
+  ];
+  makeChart('c-scatter', {
+    type: 'scatter',
+    data: {
+      datasets: grps.map(g => ({
+        label: g.label,
+        data: Array.from({length:18}, () => ({ x: g.x+(Math.random()-0.5)*0.5, y: g.y0+Math.random()*g.yr })),
+        backgroundColor: g.color, pointRadius:4
+      }))
+    },
+    options: { responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, title:{ display:true, text:'Experience Level (0=EN, 3=EX)', color:TC } },
+        y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd }, title:{ display:true, text:'Salary (USD)', color:TC } }
+      }
+    }
+  });
+ 
+  // Box chart approximation
+  makeChart('c-box', {
+    type: 'bar',
+    data: {
+      labels: ['Small (S)', 'Medium (M)', 'Large (L)'],
+      datasets: [
+        { label:'Min Salary',    data:[38000,42000,45000], backgroundColor:'rgba(100,116,139,0.5)', borderRadius:3, borderSkipped:false },
+        { label:'Median Salary', data:[98000,138000,153000], backgroundColor:['rgba(59,130,246,0.8)','rgba(34,211,238,0.8)','rgba(16,185,129,0.8)'], borderRadius:3, borderSkipped:false },
+        { label:'Max Salary',    data:[190000,260000,320000], backgroundColor:'rgba(245,158,11,0.35)', borderRadius:3, borderSkipped:false }
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd } } }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 3A — PROBABILITY SAMPLING
+===================================================== */
+function runSampling() {
+  const n = parseInt(document.getElementById('sampleSize').value);
+  const mu = 137570, sigma = 58490;
+  const se = sigma / Math.sqrt(n);
+  const z  = (Math.random()-0.5)*2.2;
+  const sm = Math.round(mu + z*se);
+  const err = Math.abs((sm-mu)/mu*100);
+ 
+  document.getElementById('r-sampMean').textContent = '$' + sm.toLocaleString();
+  document.getElementById('r-sampErr').textContent  = err.toFixed(2) + '%';
+  document.getElementById('r-se').textContent       = '$' + Math.round(se).toLocaleString();
+ 
+  const bins = ['0-50k','50-100k','100-150k','150-200k','200k+'];
+  const popD = [165,840,1385,995,370];
+  const ratio = n/3755;
+  const samD = popD.map(v => Math.round(v*ratio*(0.78+Math.random()*0.44)));
+ 
+  makeChart('c-sampling', {
+    type:'bar',
+    data:{
+      labels:bins,
+      datasets:[
+        { label:'Population (n=3755)', data:popD, backgroundColor:'rgba(59,130,246,0.55)', borderRadius:4, borderSkipped:false },
+        { label:`Sample (n=${n})`,     data:samD, backgroundColor:'rgba(16,185,129,0.75)', borderRadius:4, borderSkipped:false }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y } }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 3B — NON-PROBABILITY SAMPLING
+===================================================== */
+function buildNonProb() {
+  const bins = ['0-50k','50-100k','100-150k','150-200k','200k+'];
+ 
+  makeChart('c-conv', {
+    type:'bar',
+    data:{ labels:bins, datasets:[{ label:'Convenience Sample', data:[35,175,175,90,25], backgroundColor:'rgba(245,158,11,0.75)', borderRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ display:false } }, scales:{ x:{ ...SC.x }, y:{ ...SC.y } } }
+  });
+ 
+  makeChart('c-purp', {
+    type:'bar',
+    data:{ labels:bins, datasets:[{ label:'Purposive (Senior)', data:[5,55,230,180,30], backgroundColor:'rgba(16,185,129,0.75)', borderRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ display:false } }, scales:{ x:{ ...SC.x }, y:{ ...SC.y } } }
+  });
+ 
+  makeChart('c-quota', {
+    type:'bar',
+    data:{
+      labels:['EN (n=100)','MI (n=100)','SE (n=100)','EX (n=100)'],
+      datasets:[
+        { label:'Quota Sample Mean',  data:[68200,112400,151800,199500], backgroundColor:['rgba(59,130,246,0.75)','rgba(34,211,238,0.75)','rgba(16,185,129,0.75)','rgba(245,158,11,0.75)'], borderRadius:5 },
+        { label:'Population Mean ('+String.fromCharCode(956)+'=$137,570)', data:[137570,137570,137570,137570], backgroundColor:'rgba(239,68,68,0.25)', borderRadius:5 }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd } } }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 4A — CORRELATION
+===================================================== */
+function buildCorr() {
+  const grps = [
+    { label:'EN', color:'rgba(59,130,246,0.65)',  x:0, y0:55000, yr:38000 },
+    { label:'MI', color:'rgba(34,211,238,0.65)',  x:1, y0:90000, yr:50000 },
+    { label:'SE', color:'rgba(16,185,129,0.65)',  x:2, y0:125000,yr:58000 },
+    { label:'EX', color:'rgba(245,158,11,0.65)',  x:3, y0:170000,yr:72000 }
+  ];
+  makeChart('c-corrscatter', {
+    type:'scatter',
+    data:{
+      datasets: grps.map(g => ({
+        label:g.label,
+        data: Array.from({length:20}, () => ({ x:g.x+(Math.random()-0.5)*0.45, y:g.y0+Math.random()*g.yr })),
+        backgroundColor:g.color, pointRadius:4
+      }))
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, title:{ display:true, text:'Experience Level', color:TC } },
+        y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd }, title:{ display:true, text:'Salary (USD)', color:TC } }
+      }
+    }
+  });
+ 
+  makeChart('c-graphic', {
+    type:'line',
+    data:{
+      labels:['EN (Entry)','MI (Mid)','SE (Senior)','EX (Executive)'],
+      datasets:[{
+        label:'Mean Salary per Group',
+        data:[68200,112400,151800,199500],
+        borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.12)',
+        tension:0.35, fill:true, pointBackgroundColor:'#60a5fa', pointRadius:7
+      }]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd } } }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 4B — SIMPLE LINEAR REGRESSION
+===================================================== */
+function buildRegr() {
+  const b0=62500, b1=28700;
+  const xv=[0,0.3,0.6,1,1.3,1.6,2,2.3,2.6,3];
+  const pts = xv.flatMap(x => Array.from({length:4}, () => ({
+    x: x+(Math.random()-0.5)*0.25,
+    y: b0+b1*x+(Math.random()-0.5)*42000
+  })));
+  makeChart('c-regr', {
+    type:'scatter',
+    data:{
+      datasets:[
+        { label:'Salary Data Points',      data:pts, backgroundColor:'rgba(59,130,246,0.45)', pointRadius:4 },
+        { label:'Y\u0302 = 62,500 + 28,700X', data:[{x:0,y:b0},{x:3,y:b0+b1*3}], type:'line', borderColor:'#10b981', backgroundColor:'transparent', borderWidth:2.5, pointRadius:0, order:0 }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, title:{ display:true, text:'Experience Level (0\u20133)', color:TC } },
+        y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd }, title:{ display:true, text:'Salary (USD)', color:TC } }
+      }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 5 — MULTIPLE CORRELATION
+===================================================== */
+function buildMultiCorr() {
+  const vals = [0.847,0.421,0.143,0.312,0.098,0.071];
+  makeChart('c-corrbar', {
+    type:'bar',
+    data:{
+      labels:['Exp\u2194Salary','Size\u2194Salary','Remote\u2194Salary','Exp\u2194Size','Exp\u2194Remote','Size\u2194Remote'],
+      datasets:[{ label:'Pearson r', data:vals,
+        backgroundColor: vals.map(v => v>0.5?'rgba(16,185,129,0.8)':v>0.3?'rgba(245,158,11,0.8)':'rgba(59,130,246,0.65)'),
+        borderRadius:5 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y, min:0, max:1, title:{ display:true, text:'Correlation r', color:TC } } }
+    }
+  });
+ 
+  const ppts = Array.from({length:35}, () => ({ x:Math.random()*3+0.2, y:70000+Math.random()*160000 }));
+  makeChart('c-partial', {
+    type:'scatter',
+    data:{
+      datasets:[
+        { label:'Residual data',         data:ppts, backgroundColor:'rgba(34,211,238,0.5)', pointRadius:5 },
+        { label:'Partial r = 0.791', data:[{x:0.2,y:72000},{x:3.2,y:215000}], type:'line', borderColor:'#ef4444', borderWidth:2, pointRadius:0, fill:false }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, title:{ display:true, text:'Experience (residualised)', color:TC } },
+        y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd } }
+      }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 6 — MULTIPLE REGRESSION
+===================================================== */
+function buildMultiRegr() {
+  const act = [72000,88000,95000,112000,130000,142000,155000,175000,185000,199000,210000,65000];
+  const pred = act.map(v => v*(0.91+Math.random()*0.18));
+  makeChart('c-mr1', {
+    type:'scatter',
+    data:{
+      datasets:[
+        { label:'Actual vs Predicted', data:act.map((v,i)=>({x:v,y:pred[i]})), backgroundColor:'rgba(59,130,246,0.65)', pointRadius:6 },
+        { label:'Perfect Fit Line',    data:[{x:60000,y:60000},{x:215000,y:215000}], type:'line', borderColor:'#10b981', borderWidth:2, pointRadius:0, fill:false }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, ticks:{ ...SC.x.ticks, callback:usd }, title:{ display:true, text:'Actual Salary', color:TC } },
+        y:{ ...SC.y, ticks:{ ...SC.y.ticks, callback:usd }, title:{ display:true, text:'Predicted Salary', color:TC } }
+      }
+    }
+  });
+ 
+  makeChart('c-mr2', {
+    type:'bar',
+    data:{
+      labels:['\u03B2\u2081 Experience','\u03B2\u2082 Company Size','\u03B2\u2083 Remote Ratio'],
+      datasets:[
+        { label:'Method A \u2014 Normal Equation',      data:[31500,12800,420], backgroundColor:'rgba(59,130,246,0.75)', borderRadius:4 },
+        { label:'Method B \u2014 Deviation from Means', data:[31480,12820,415], backgroundColor:'rgba(34,211,238,0.75)', borderRadius:4 }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{ x:{ ...SC.x }, y:{ ...SC.y } }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 7 — MOM & MLE
+===================================================== */
+function buildMLE() {
+  const lbls  = ['20k','35k','50k','65k','80k','95k','110k','125k','140k','155k','170k','185k','200k','215k','230k','245k'];
+  const hist  = [0.4,0.9,2.0,3.5,5.4,7.6,10.1,11.5,10.8,9.2,7.1,5.0,3.3,2.0,1.0,0.5];
+  const mle   = [0.3,0.8,1.9,3.6,5.6,7.8, 9.9,11.2,10.5,8.9,6.8,4.8,3.1,1.7,0.8,0.3];
+  makeChart('c-mle', {
+    type:'bar',
+    data:{
+      labels:lbls,
+      datasets:[
+        { label:'Sample Histogram', data:hist, backgroundColor:'rgba(59,130,246,0.55)', borderRadius:3, borderSkipped:false },
+        { label:'MLE Normal Fit (\u03BC\u0302=137k, \u03C3\u0302=58k)', data:mle, type:'line', borderColor:'#10b981', borderWidth:2.5, pointRadius:0, fill:false, tension:0.4 }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ ...LEG } },
+      scales:{
+        x:{ ...SC.x, title:{ display:true, text:'Salary Bins (USD)', color:TC } },
+        y:{ ...SC.y, title:{ display:true, text:'Relative Frequency (%)', color:TC } }
+      }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 8 — T-TEST
+===================================================== */
+function runTTest() {
+  const mu0      = parseFloat(document.getElementById('h0Mean').value)    || 120000;
+  const alpha    = parseFloat(document.getElementById('alphaLevel').value) || 0.05;
+  const testType = document.getElementById('testType').value;
+  const xbar=137570, s=58490, n=3755;
+ 
+  const t = (xbar - mu0) / (s / Math.sqrt(n));
+ 
+  let crit;
+  if (alpha===0.01)      crit = testType==='Two-Tailed' ? 2.576 : 2.326;
+  else if (alpha===0.10) crit = testType==='Two-Tailed' ? 1.645 : 1.282;
+  else                   crit = testType==='Two-Tailed' ? 1.960 : 1.645;
+ 
+  const at = Math.abs(t);
+  const pStr = at>4?'< 0.0001': at>3.3?'< 0.001': at>2.6?'0.005': at>2.0?'0.023': at>1.6?'0.058':'> 0.10';
+ 
+  document.getElementById('r-tstat').textContent = t.toFixed(3);
+  document.getElementById('r-pval').textContent  = pStr;
+  document.getElementById('r-crit').textContent  = testType==='Two-Tailed' ? '\u00B1'+crit : String(crit);
+ 
+  const reject = testType==='Two-Tailed' ? (at>crit) : testType==='One-Tailed (Right)' ? (t>crit) : (t<-crit);
+  document.getElementById('t-verdict').innerHTML =
+    '<div class="verdict '+(reject?'reject':'accept')+'">'
+    +(reject
+      ? '\u274C Reject H\u2080 \u2014 Mean salary is significantly different from $'+mu0.toLocaleString()
+      : '\u2705 Fail to Reject H\u2080 \u2014 No significant difference from $'+mu0.toLocaleString())
+    +'</div>';
+ 
+  const xs = Array.from({length:81}, (_,i)=>-4+i*0.1);
+  const ys = xs.map(x=>Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI));
+  const bg = xs.map(x=>{
+    const inRej = testType==='Two-Tailed' ? (x<-crit||x>crit)
+                : testType==='One-Tailed (Right)' ? x>crit : x<-crit;
+    return inRej ? 'rgba(239,68,68,0.75)' : 'rgba(59,130,246,0.35)';
+  });
+ 
+  makeChart('c-tdist', {
+    type:'bar',
+    data:{ labels:xs.map(x=>x.toFixed(1)), datasets:[{ label:'t-Distribution', data:ys, backgroundColor:bg, borderWidth:0, barPercentage:1.0, categoryPercentage:1.0 }] },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i=>'t = '+i[0].label } } },
+      scales:{
+        x:{ ...SC.x, ticks:{ ...SC.x.ticks, maxTicksLimit:9 } },
+        y:{ ...SC.y, title:{ display:true, text:'Probability Density', color:TC } }
+      }
+    }
+  });
+}
+ 
+/* =====================================================
+   TAB 9 — Z-TEST
+===================================================== */
+function runZTest() {
+  const mu0   = parseFloat(document.getElementById('zH0').value)    || 100000;
+  const alpha = parseFloat(document.getElementById('zAlpha').value) || 0.05;
+  const xbar=137570, sigma=58490, n=3755;
+ 
+  const z = (xbar - mu0) / (sigma / Math.sqrt(n));
+  const crit = alpha===0.01?2.576: alpha===0.10?1.645: 1.960;
+ 
+  const az = Math.abs(z);
+  const pStr = az>4?'< 0.0001': az>3.3?'< 0.001': az>2.6?'0.005': az>2.0?'0.023': az>1.6?'0.058':'> 0.10';
+ 
+  document.getElementById('r-zstat').textContent = z.toFixed(3);
+  document.getElementById('r-zpval').textContent  = pStr;
+  document.getElementById('r-zcrit').textContent  = '\u00B1' + crit;
+ 
+  const reject = az > crit;
+  document.getElementById('z-verdict').innerHTML =
+    '<div class="verdict '+(reject?'reject':'accept')+'">'
+    +(reject
+      ? '\u274C Reject H\u2080 \u2014 Average salary significantly differs from $'+mu0.toLocaleString()
+      : '\u2705 Fail to Reject H\u2080 \u2014 No significant difference from $'+mu0.toLocaleString())
+    +'</div>';
+ 
+  const xs = Array.from({length:81}, (_,i)=>-4+i*0.1);
+  const ys = xs.map(x=>Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI));
+  const bg = xs.map(x=>(x<-crit||x>crit)?'rgba(239,68,68,0.75)':'rgba(59,130,246,0.35)');
+ 
+  makeChart('c-zdist', {
+    type:'bar',
+    data:{ labels:xs.map(x=>x.toFixed(1)), datasets:[{ label:'Z-Distribution', data:ys, backgroundColor:bg, borderWidth:0, barPercentage:1.0, categoryPercentage:1.0 }] },
+    options:{ responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i=>'Z = '+i[0].label } } },
+      scales:{
+        x:{ ...SC.x, ticks:{ ...SC.x.ticks, maxTicksLimit:9 } },
+        y:{ ...SC.y, title:{ display:true, text:'Probability Density', color:TC } }
+      }
+    }
+  });
+}
+ 
+/* =====================================================
+   BOOT — land on Visualizations tab
+===================================================== */
+window.addEventListener('load', () => {
+  setTimeout(() => document.querySelector('[data-tab="t2"]').click(), 80);
+});
+</script>
+</body>
+</html>

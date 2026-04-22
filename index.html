@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TalentScope — Tech Salary Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060910;
+    --bg2: #0c1220;
+    --surface: #111827;
+    --surface2: #1a2535;
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --gold: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --border: rgba(59,130,246,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+ 
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+ 
+  /* ─── GRID BG ─── */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  /* ─── GLOW ORBS ─── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+  .orb1 { width: 600px; height: 600px; background: #3b82f6; top: -200px; left: -150px; animation: drift 18s ease-in-out infinite; }
+  .orb2 { width: 500px; height: 500px; background: #22d3ee; bottom: -100px; right: -100px; animation: drift 22s ease-in-out infinite reverse; }
+  .orb3 { width: 350px; height: 350px; background: #10b981; top: 40%; left: 50%; animation: drift 15s ease-in-out infinite 3s; }
+  @keyframes drift {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-40px) scale(1.05); }
+    66% { transform: translate(-20px,30px) scale(0.97); }
+  }
+ 
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    height: 70px;
+    background: rgba(6,9,16,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--blue);
+    color: #fff !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--blue2) !important; transform: translateY(-1px); }
+ 
+  /* ─── SECTIONS ─── */
+  section { position: relative; z-index: 1; }
+ 
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 10% 80px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--blue2);
+    margin-bottom: 2rem;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; color: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+ 
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  h1 em { font-style: normal; color: var(--blue); }
+  h1 .line2 { display: block; color: var(--muted); font-weight: 600; }
+ 
+  .hero-sub {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-top: 1.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+ 
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    padding: 0.85rem 2rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.35); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 0.85rem 2rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(59,130,246,0.5); background: rgba(59,130,246,0.05); }
+ 
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--blue2);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+ 
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* ─── MODULES ─── */
+  #modules {
+    padding: 100px 8%;
+  }
+  .section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+  .section-sub { color: var(--muted); max-width: 500px; margin-bottom: 4rem; font-weight: 300; }
+ 
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .module-card {
+    background: var(--bg);
+    padding: 2rem;
+    transition: background 0.25s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .module-card:hover { background: var(--surface); }
+  .module-card:hover::before { opacity: 1; }
+ 
+  .module-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+  .module-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .module-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .module-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .module-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: rgba(59,130,246,0.1);
+    color: var(--blue2);
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+ 
+  /* ─── DATASET ─── */
+  #dataset {
+    padding: 100px 8%;
+    background: linear-gradient(180deg, transparent, rgba(59,130,246,0.03), transparent);
+  }
+  .dataset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .dataset-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .table-header {
+    background: var(--surface2);
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ef4444; }
+  .dot.y { background: #f59e0b; }
+  .dot.g { background: #10b981; }
+  .table-title { font-size: 0.8rem; color: var(--muted); margin-left: 0.5rem; font-family: monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  thead th {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    color: var(--blue2);
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    background: rgba(59,130,246,0.05);
+  }
+  tbody td {
+    padding: 0.7rem 1rem;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  tbody tr:hover td { background: rgba(59,130,246,0.04); color: var(--text); }
+  .tag-pill {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .tag-pill.se { background: rgba(16,185,129,0.15); color: #10b981; }
+  .tag-pill.mi { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .tag-pill.en { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .tag-pill.ex { background: rgba(239,68,68,0.15); color: #f87171; }
+ 
+  .dataset-info { }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .info-card:hover { border-color: rgba(59,130,246,0.4); }
+  .info-card-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .info-card-val { color: var(--muted); font-size: 0.85rem; }
+  .info-card-val strong { color: var(--blue2); }
+ 
+  /* ─── PIPELINE ─── */
+  #pipeline { padding: 100px 8%; }
+  .pipeline-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 3rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+  }
+  .pipe-step {
+    flex: 1;
+    min-width: 130px;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 0 4px;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .pipe-step:hover { border-color: rgba(59,130,246,0.5); background: var(--surface2); transform: translateY(-4px); }
+  .pipe-icon { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
+  .pipe-name { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .pipe-desc { font-size: 0.7rem; color: var(--muted); }
+  .pipe-arrow { color: var(--blue); font-size: 1.2rem; flex-shrink: 0; margin: 0 -2px; }
+ 
+  /* ─── ABOUT ─── */
+  #about { padding: 100px 8%; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .about-text h2 { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+  .about-text p { color: var(--muted); font-weight: 300; line-height: 1.8; margin-bottom: 1rem; }
+  .lo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 2rem; }
+  .lo-item {
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .lo-item span { color: var(--blue2); font-family: 'Syne', sans-serif; font-weight: 700; margin-right: 0.4rem; }
+ 
+  .sources-list { }
+  .source-item {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+  .source-item:hover { border-color: rgba(59,130,246,0.4); transform: translateX(6px); }
+  .source-icon { font-size: 2rem; flex-shrink: 0; }
+  .source-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .source-desc { font-size: 0.8rem; color: var(--muted); }
+ 
+  /* ─── METHODOLOGY ─── */
+  #methodology { padding: 100px 8%; background: linear-gradient(180deg, transparent, rgba(16,185,129,0.02), transparent); }
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .method-card {
+    padding: 1.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .method-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .method-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .method-card:hover::after { transform: scaleX(1); }
+  .method-num { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: rgba(59,130,246,0.1); line-height: 1; margin-bottom: 0.5rem; }
+  .method-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .method-lo { font-size: 0.7rem; color: var(--cyan); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.8rem; }
+  .method-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+ 
+  /* ─── CTA ─── */
+  #cta {
+    padding: 100px 8%;
+    text-align: center;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(34,211,238,0.05));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 24px;
+    padding: 5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-box h2 { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -0.02em; }
+  .cta-box p { color: var(--muted); max-width: 450px; margin: 0 auto 2.5rem; }
+ 
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+  .footer-logo span { color: var(--blue); }
+  .footer-text { font-size: 0.8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--blue2); }
+ 
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 5%; }
+    .nav-links { display: none; }
+    #hero { padding: 100px 6% 60px; }
+    .hero-stats { gap: 2rem; flex-wrap: wrap; }
+    .dataset-grid, .about-grid { grid-template-columns: 1fr; }
+    .method-grid { grid-template-columns: 1fr; }
+    .pipeline-flow { flex-direction: column; }
+    .pipe-arrow { transform: rotate(90deg); }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="grid-bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+ 
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Talent<span>Scope</span></div>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#dataset">Dataset</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="dashboard.html" class="nav-cta">Launch Dashboard →</a></li>
+  </ul>
+</nav>
+ 
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">End-to-End Statistical Analysis Platform</div>
+  <h1>
+    Decode What Drives
+    <em> Tech Salaries</em>
+    <span class="line2">Worldwide.</span>
+  </h1>
+  <p class="hero-sub">
+    A full statistical intelligence suite — from data collection to hypothesis testing — built on 10,000+ real developer salary records.
+  </p>
+  <div class="hero-actions">
+    <a href="dashboard.html" class="btn-primary">Launch Dashboard →</a>
+    <a href="#modules" class="btn-secondary">Explore Modules</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">3,755</div>
+      <div class="stat-label">Data Records</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">9</div>
+      <div class="stat-label">Analysis Modules</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Learning Outcomes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Interactive</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- MODULES -->
+<section id="modules">
+  <div class="reveal">
+    <div class="section-label">Analysis Modules</div>
+    <h2 class="section-title">9 Statistical Techniques.<br>One Unified Platform.</h2>
+    <p class="section-sub">Every prerequisite mapped to a real-world salary question, fully interactive and computed live.</p>
+  </div>
+  <div class="modules-grid reveal">
+    <div class="module-card">
+      <div class="module-num">MODULE 01</div>
+      <span class="module-icon">📋</span>
+      <div class="module-title">Data Collection & Case Study</div>
+      <div class="module-desc">Understand how salary data is gathered from LinkedIn, Glassdoor, Kaggle surveys and company disclosures. Explore primary vs secondary methods.</div>
+      <span class="module-tag">LO1 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 02</div>
+      <span class="module-icon">📊</span>
+      <div class="module-title">Data Visualization</div>
+      <div class="module-desc">Bar charts, pie charts, histograms, scatter plots and box plots — all interactive, all built from real salary data across roles and regions.</div>
+      <span class="module-tag">LO2 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 03</div>
+      <span class="module-icon">🎲</span>
+      <div class="module-title">Sampling Techniques</div>
+      <div class="module-desc">Probability (Simple Random, Stratified, Systematic) and Non-Probability (Convenience, Purposive, Quota) sampling with live statistical error computation.</div>
+      <span class="module-tag">LO2 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 04A</div>
+      <span class="module-icon">🔗</span>
+      <div class="module-title">Correlation Analysis</div>
+      <div class="module-desc">Scatter diagram, graphic method, and Karl Pearson's Coefficient of Correlation — three approaches to measure experience–salary relationships.</div>
+      <span class="module-tag">LO3 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 04B</div>
+      <span class="module-icon">📈</span>
+      <div class="module-title">Simple Linear Regression</div>
+      <div class="module-desc">Fit a regression line between experience and salary. Evaluate model performance using R², MAE, and RMSE with visual regression plots.</div>
+      <span class="module-tag">LO3 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 05</div>
+      <span class="module-icon">🧮</span>
+      <div class="module-title">Partial & Multiple Correlation</div>
+      <div class="module-desc">Compute partial correlation coefficients controlling for confounding variables. Multiple correlation R for multivariate salary analysis.</div>
+      <span class="module-tag">LO4 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 06</div>
+      <span class="module-icon">🔢</span>
+      <div class="module-title">Multiple Regression</div>
+      <div class="module-desc">Normal equation (matrix method) and Deviation from Actual Means — two approaches to predict salary from multiple variables simultaneously.</div>
+      <span class="module-tag">LO4 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 07</div>
+      <span class="module-icon">🎯</span>
+      <div class="module-title">Point Estimation</div>
+      <div class="module-desc">Method of Moments and Maximum Likelihood Estimation to estimate population salary parameters. Study unbiasedness, consistency, and efficiency.</div>
+      <span class="module-tag">LO5 · LO6</span>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 08–09</div>
+      <span class="module-icon">⚖️</span>
+      <div class="module-title">Hypothesis Testing</div>
+      <div class="module-desc">One-tailed and two-tailed t-Tests for small samples. Z-Tests for large samples. Visual rejection regions, p-values, and automated verdicts.</div>
+      <span class="module-tag">LO5 · LO6</span>
+    </div>
+  </div>
+</section>
+ 
+<!-- DATASET -->
+<section id="dataset">
+  <div class="dataset-grid">
+    <div class="dataset-visual reveal">
+      <div class="table-header">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <span class="table-title">ds_salaries.csv — preview</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Experience</th>
+            <th>Salary (USD)</th>
+            <th>Remote</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Data Scientist</td><td><span class="tag-pill se">SE</span></td><td>$95,000</td><td>100%</td></tr>
+          <tr><td>ML Engineer</td><td><span class="tag-pill mi">MI</span></td><td>$130,000</td><td>50%</td></tr>
+          <tr><td>Data Engineer</td><td><span class="tag-pill en">EN</span></td><td>$72,000</td><td>0%</td></tr>
+          <tr><td>AI Researcher</td><td><span class="tag-pill ex">EX</span></td><td>$185,000</td><td>100%</td></tr>
+          <tr><td>Data Analyst</td><td><span class="tag-pill se">SE</span></td><td>$88,000</td><td>50%</td></tr>
+          <tr><td>MLOps Engineer</td><td><span class="tag-pill mi">MI</span></td><td>$142,000</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="dataset-info reveal">
+      <div class="section-label">The Dataset</div>
+      <h2 class="section-title" style="font-size:2rem">Data Science Job Salaries 2023</h2>
+      <p style="color:var(--muted); margin-bottom:1.5rem; font-weight:300">A comprehensive dataset of 3,755 global tech salary records sourced from Kaggle — perfect for all 9 statistical modules.</p>
+      <div class="info-card">
+        <div class="info-card-title">📦 Source</div>
+        <div class="info-card-val">Kaggle — <strong>arnabchaki/data-science-salaries-2023</strong></div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">📐 Variables</div>
+        <div class="info-card-val"><strong>job_title, experience_level, salary_in_usd,</strong> company_size, remote_ratio, employee_residence, work_year</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">🌍 Coverage</div>
+        <div class="info-card-val"><strong>3,755 records</strong> across 50+ countries, 4 experience levels, 100+ job roles</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="reveal">
+    <div class="section-label">End-to-End Pipeline</div>
+    <h2 class="section-title">From Raw Data to Insights</h2>
+    <p class="section-sub">Every step of the statistical workflow, connected in one platform.</p>
+  </div>
+  <div class="pipeline-flow reveal">
+    <div class="pipe-step">
+      <span class="pipe-icon">📥</span>
+      <div class="pipe-name">Ingest</div>
+      <div class="pipe-desc">Load CSV dataset</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🔍</span>
+      <div class="pipe-name">Explore</div>
+      <div class="pipe-desc">EDA & Visualize</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🎲</span>
+      <div class="pipe-name">Sample</div>
+      <div class="pipe-desc">Draw samples</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🔗</span>
+      <div class="pipe-name">Correlate</div>
+      <div class="pipe-desc">Find relationships</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">📈</span>
+      <div class="pipe-name">Model</div>
+      <div class="pipe-desc">Fit regression</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🎯</span>
+      <div class="pipe-name">Estimate</div>
+      <div class="pipe-desc">MOM & MLE</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">⚖️</span>
+      <div class="pipe-name">Test</div>
+      <div class="pipe-desc">t-Test & Z-Test</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">📤</span>
+      <div class="pipe-name">Report</div>
+      <div class="pipe-desc">Export findings</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <div class="section-label">About This Project</div>
+      <h2>Built for CS/IT<br>Statistical Analysis</h2>
+      <p>TalentScope is an end-to-end statistical analysis platform designed to cover all 9 prerequisite modules using real-world tech salary data.</p>
+      <p>The project demonstrates how statistical theory — from basic visualization to hypothesis testing — applies directly to a problem every CS student cares about: understanding what drives salaries in the tech industry.</p>
+      <div class="lo-grid">
+        <div class="lo-item"><span>LO1</span>Data Collection Methods</div>
+        <div class="lo-item"><span>LO2</span>Visualization & Sampling</div>
+        <div class="lo-item"><span>LO3</span>Correlation & Regression</div>
+        <div class="lo-item"><span>LO4</span>Multiple Regression</div>
+        <div class="lo-item"><span>LO5</span>Estimation & Testing</div>
+        <div class="lo-item"><span>LO6</span>Applied Analysis</div>
+      </div>
+    </div>
+    <div class="sources-list reveal">
+      <div class="source-item">
+        <div class="source-icon">🌐</div>
+        <div>
+          <div class="source-name">Kaggle Datasets</div>
+          <div class="source-desc">Primary dataset source — community-curated salary survey data from real professionals worldwide</div>
+        </div>
+      </div>
+      <div class="source-item">
+        <div class="source-icon">💼</div>
+        <div>
+          <div class="source-name">LinkedIn Salary Insights</div>
+          <div class="source-desc">Secondary data — self-reported salary data from professional profiles and job postings</div>
+        </div>
+      </div>
+      <div class="source-item">
+        <div class="source-icon">🏢</div>
+        <div>
+          <div class="source-name">Glassdoor Reviews</div>
+          <div class="source-desc">Crowdsourced salary submissions from verified employees across companies globally</div>
+        </div>
+      </div>
+      <div class="source-item">
+        <div class="source-icon">📊</div>
+        <div>
+          <div class="source-name">Stack Overflow Survey</div>
+          <div class="source-desc">Annual Developer Survey — one of the largest tech salary datasets with 90,000+ respondents</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- METHODOLOGY -->
+<section id="methodology">
+  <div class="reveal">
+    <div class="section-label">Methodology</div>
+    <h2 class="section-title">Statistical Methods Used</h2>
+    <p class="section-sub">Every technique implemented with step-by-step computation, not just final answers.</p>
+  </div>
+  <div class="method-grid reveal">
+    <div class="method-card">
+      <div class="method-num">01</div>
+      <div class="method-name">Data Collection Case Study</div>
+      <div class="method-lo">LO1 · LO6</div>
+      <div class="method-desc">Primary vs secondary data, survey design, data quality assessment, and ethical considerations in salary data collection.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">02</div>
+      <div class="method-name">Data Visualization</div>
+      <div class="method-lo">LO2 · LO6</div>
+      <div class="method-desc">Bar charts, pie charts, histograms, scatter plots, box plots — all interactive using Plotly with custom color themes.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">03</div>
+      <div class="method-name">Sampling Techniques</div>
+      <div class="method-lo">LO2 · LO6</div>
+      <div class="method-desc">Probability: SRS, Stratified, Systematic. Non-Probability: Convenience, Purposive, Quota. Sampling error vs population.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">04A</div>
+      <div class="method-name">Correlation Analysis</div>
+      <div class="method-lo">LO3 · LO6</div>
+      <div class="method-desc">Three methods: Scatter diagram, Graphic method (group means), Karl Pearson's r — computed manually and with scipy.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">04B</div>
+      <div class="method-name">Simple Linear Regression</div>
+      <div class="method-lo">LO3 · LO6</div>
+      <div class="method-desc">OLS regression with equation derivation, regression line plot, R², MAE, RMSE model evaluation metrics.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">05</div>
+      <div class="method-name">Partial & Multiple Correlation</div>
+      <div class="method-lo">LO4 · LO6</div>
+      <div class="method-desc">Partial correlation holding one variable constant. Multiple correlation coefficient R for 3-variable salary analysis.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">06</div>
+      <div class="method-name">Multiple Regression</div>
+      <div class="method-lo">LO4 · LO6</div>
+      <div class="method-desc">Normal equation via matrix algebra (β = (XᵀX)⁻¹Xᵀy) and Deviation from Actual Means method — both verified to match.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">07</div>
+      <div class="method-name">MOM & MLE Estimation</div>
+      <div class="method-lo">LO5 · LO6</div>
+      <div class="method-desc">Method of Moments for μ and σ². MLE curve fitting on salary distribution. Properties: unbiasedness, consistency, efficiency.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">08–09</div>
+      <div class="method-name">t-Test & Z-Test</div>
+      <div class="method-lo">LO5 · LO6</div>
+      <div class="method-desc">One-tailed and two-tailed t-Tests. Z-Tests for large samples. Bell curve visualizations with shaded rejection regions and automated verdicts.</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-box reveal">
+    <h2>Ready to Explore the Data?</h2>
+    <p>Launch the interactive dashboard and run every statistical analysis live — no setup required.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="dashboard.html" class="btn-primary" style="font-size:1rem; padding:1rem 2.5rem;">Launch Dashboard →</a>
+      <a href="https://www.kaggle.com/datasets/arnabchaki/data-science-salaries-2023" target="_blank" class="btn-secondary">View Dataset ↗</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Talent<span>Scope</span></div>
+  <div class="footer-text">Built for CS/IT Statistical Analysis · Data Science Job Salaries 2023 · Kaggle</div>
+  <div class="footer-links">
+    <a href="#modules">Modules</a>
+    <a href="#dataset">Dataset</a>
+    <a href="dashboard.html">Dashboard</a>
+  </div>
+</footer>
+ 
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+ 
+  // Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 50
+      ? 'rgba(6,9,16,0.95)'
+      : 'rgba(6,9,16,0.8)';
+  });
+</script>
+</body>
+</html>
+ 
